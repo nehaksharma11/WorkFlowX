@@ -13,6 +13,15 @@ spring:
   flyway:
     enabled: true
 
+security:
+  jwt:
+    secret: ${JWT_SECRET:}
+
+app:
+  bootstrap-admin:
+    email: ${BOOTSTRAP_ADMIN_EMAIL:}
+    password: ${BOOTSTRAP_ADMIN_PASSWORD:}
+
 management:
   endpoints:
     web:

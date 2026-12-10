@@ -13,10 +13,40 @@ global error handling and PostgreSQL/Flyway persistence.
 export DB_URL=jdbc:postgresql://localhost:5432/workflowx
 export DB_USERNAME=workflowx
 export DB_PASSWORD=workflowx
+export JWT_SECRET='replace-with-a-random-secret-at-least-32-bytes-long'
+# Optional: provision an initial administrator account.
+export BOOTSTRAP_ADMIN_EMAIL=admin@example.com
+export BOOTSTRAP_ADMIN_PASSWORD='use-a-unique-password-at-least-12-characters'
 ./mvnw spring-boot:run
 ```
 
 The health endpoint is available at `http://localhost:8080/actuator/health`.
+Keep all environment values out of source control. The bootstrap administrator is created
+only when both `BOOTSTRAP_ADMIN_EMAIL` and `BOOTSTRAP_ADMIN_PASSWORD` are configured.
+
+## Authentication
+
+`POST /api/auth/register` creates an active employee account with the `EMPLOYEE` role;
+registration never accepts a caller-selected role. `POST /api/auth/login` authenticates
+email/password credentials and returns a 15-minute HS256 bearer token.
+
+Send the token as `Authorization: Bearer <accessToken>`. Employee listing and mutations,
+and department mutations, require `ADMIN`. Manager access to employee records remains
+restricted until manager/employee reporting relationships are implemented.
+Department reads and the health endpoints are public.
+
+Example registration request:
+
+```json
+{
+  "employeeNumber": "EMP-100",
+  "firstName": "Rahul",
+  "lastName": "Sharma",
+  "email": "rahul@example.com",
+  "password": "a-unique-password",
+  "departmentId": 1
+}
+```
 
 ## REST endpoints
 
