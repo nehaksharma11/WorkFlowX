@@ -32,6 +32,10 @@ public class Employee {
     @JoinColumn(name = "department_id", nullable = false)
     private Department department;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "manager_id")
+    private Employee manager;
+
     @Column(nullable = false, updatable = false)
     private Instant createdAt;
 
@@ -53,13 +57,14 @@ public class Employee {
     public Employee() {}
 
     public Employee(String employeeNumber, String firstName, String lastName,
-                    String email, EmployeeStatus status, Department department) {
+                    String email, EmployeeStatus status, Department department, Employee manager) {
         this.employeeNumber = employeeNumber;
         this.firstName = firstName;
         this.lastName = lastName;
         this.email = email;
         this.status = status;
         this.department = department;
+        this.manager = manager;
     }
 
     public Long getId() { return id; }
@@ -69,6 +74,7 @@ public class Employee {
     public String getEmail() { return email; }
     public EmployeeStatus getStatus() { return status; }
     public Department getDepartment() { return department; }
+    public Employee getManager() { return manager; }
 
     public void setEmployeeNumber(String employeeNumber) { this.employeeNumber = employeeNumber; }
     public void setFirstName(String firstName) { this.firstName = firstName; }
@@ -76,4 +82,5 @@ public class Employee {
     public void setEmail(String email) { this.email = email; }
     public void setStatus(EmployeeStatus status) { this.status = status; }
     public void setDepartment(Department department) { this.department = department; }
+    public void setManager(Employee manager) { this.manager = manager; }
 }

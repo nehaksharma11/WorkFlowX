@@ -11,5 +11,6 @@ public record EmployeeRequest(
         @NotBlank @Size(max = 100) String lastName,
         @NotBlank @Email @Size(max = 255) String email,
         @NotNull EmployeeStatus status,
-        @NotNull Long departmentId
+        @NotNull Long departmentId,
+        Long managerId
 ) {}

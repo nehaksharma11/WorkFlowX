@@ -82,7 +82,8 @@ public class AuthService {
                 request.lastName().trim(),
                 email,
                 EmployeeStatus.ACTIVE,
-                department
+                department,
+                null
         ));
         UserAccount account = users.save(new UserAccount(
                 email, passwordEncoder.encode(request.password()), employee, employeeRole

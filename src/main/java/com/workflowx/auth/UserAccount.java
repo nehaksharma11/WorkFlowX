@@ -73,4 +73,12 @@ public class UserAccount {
     public Employee getEmployee() { return employee; }
     public Set<Role> getRoles() { return Set.copyOf(roles); }
     public boolean isEnabled() { return enabled; }
+
+    public void addRole(Role role) {
+        roles.add(role);
+    }
+
+    public void removeRole(Role role) {
+        roles.remove(role);
+    }
 }

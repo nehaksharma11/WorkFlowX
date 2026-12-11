@@ -39,6 +39,20 @@ public class EmployeeController {
         return employees.update(id, request);
     }
 
+    @PatchMapping("/{id}/role")
+    public ResponseEntity<Void> assignRole(@PathVariable Long id,
+                                           @Valid @RequestBody RoleAssignmentRequest request) {
+        employees.assignRole(id, request.role());
+        return ResponseEntity.noContent().build();
+    }
+
+    @DeleteMapping("/{id}/role/{role}")
+    public ResponseEntity<Void> removeRole(@PathVariable Long id,
+                                           @PathVariable com.workflowx.auth.RoleName role) {
+        employees.removeRole(id, role);
+        return ResponseEntity.noContent().build();
+    }
+
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable Long id) {
         employees.delete(id);

@@ -30,7 +30,8 @@ class EmployeeServiceTest {
                 "Sharma",
                 "rahul@example.com",
                 EmployeeStatus.ACTIVE,
-                department.id()
+                department.id(),
+                null
         ));
 
         assertThat(employee.id()).isNotNull();
@@ -47,7 +48,8 @@ class EmployeeServiceTest {
                 "Khan",
                 "alex@example.com",
                 EmployeeStatus.ACTIVE,
-                department.id()
+                department.id(),
+                null
         ));
 
         EmployeeResponse updated = employeeService.update(employee.id(), new EmployeeRequest(
@@ -56,7 +58,8 @@ class EmployeeServiceTest {
                 "Khan",
                 "alex@example.com",
                 EmployeeStatus.ACTIVE,
-                department.id()
+                department.id(),
+                null
         ));
 
         assertThat(updated.firstName()).isEqualTo("Alexander");

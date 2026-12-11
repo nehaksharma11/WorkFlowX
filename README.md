@@ -61,6 +61,8 @@ Example registration request:
 | POST | `/api/employees` | Create employee |
 | GET | `/api/employees/{id}` | Get employee |
 | PUT | `/api/employees/{id}` | Update employee |
+| PATCH | `/api/employees/{id}/role` | Assign a role to an employee |
+| DELETE | `/api/employees/{id}/role/{role}` | Remove an employee role |
 | DELETE | `/api/employees/{id}` | Delete employee |
 | POST | `/api/tasks` | Create and assign a task (admin/manager) |
 | GET | `/api/tasks` | List visible tasks with filters and pagination |
@@ -75,3 +77,31 @@ Task lists support `status`, `priority`, `assigneeId`, `dueBefore` (ISO date), `
 Administrators can view all tasks; other users can only see tasks they created or that
 are assigned to their own employee profile. Status changes follow explicit transitions;
 completed tasks cannot be reopened.
+
+## Leave requests and approvals
+
+Administrators can assign a user the `MANAGER` role with
+`PATCH /api/employees/{id}/role`, then set an employee's `managerId` with
+`PUT /api/employees/{id}`. Manager assignments require an active employee account with
+the manager role; direct and indirect reporting cycles are rejected. Users should log in
+again after a role change to receive a token with updated roles.
+
+Administrators configure annual leave allocations with
+`PUT /api/leave-balances/{employeeId}/{leaveType}/{year}`, for example:
+
+```json
+{"allocatedDays": 20}
+```
+
+Employees can check their balances at `GET /api/leave-balances/my` and submit requests
+to `POST /api/leave-requests`. Leave types are `VACATION`, `SICK`, and `PERSONAL`.
+Requested days are counted as inclusive calendar days (weekends and holidays are not
+excluded). A single request cannot exceed 366 calendar days. Requests need an assigned
+manager and configured balance for each calendar year they cover. Pending or approved
+date ranges cannot overlap. Approval, request status,
+approval history, and annual balance deductions are committed in one transaction; only
+the assigned manager or an administrator can decide, and self-approval is forbidden.
+
+Key endpoints are `GET /api/leave-requests/my`, `GET /api/leave-requests/pending`,
+`POST /api/leave-requests/{id}/approve`, `POST /api/leave-requests/{id}/reject`, and
+`GET /api/leave-requests/{id}/history`. Request lists are paginated.

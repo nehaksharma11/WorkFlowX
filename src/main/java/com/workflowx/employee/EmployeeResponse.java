@@ -9,7 +9,9 @@ public record EmployeeResponse(
         String lastName,
         String email,
         EmployeeStatus status,
-        DepartmentResponse department
+        DepartmentResponse department,
+        Long managerId,
+        String managerName
 ) {
     public static EmployeeResponse from(Employee employee) {
         return new EmployeeResponse(
@@ -19,7 +21,10 @@ public record EmployeeResponse(
                 employee.getLastName(),
                 employee.getEmail(),
                 employee.getStatus(),
-                DepartmentResponse.from(employee.getDepartment())
+                DepartmentResponse.from(employee.getDepartment()),
+                employee.getManager() == null ? null : employee.getManager().getId(),
+                employee.getManager() == null ? null : employee.getManager().getFirstName()
+                        + " " + employee.getManager().getLastName()
         );
     }
 }
