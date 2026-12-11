@@ -8,6 +8,6 @@ import java.util.Optional;
 public interface UserAccountRepository extends JpaRepository<UserAccount, Long> {
     boolean existsByEmailIgnoreCase(String email);
 
-    @EntityGraph(attributePaths = "roles")
+    @EntityGraph(attributePaths = {"roles", "employee"})
     Optional<UserAccount> findByEmailIgnoreCase(String email);
 }

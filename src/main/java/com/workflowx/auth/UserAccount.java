@@ -70,6 +70,7 @@ public class UserAccount {
     public Long getId() { return id; }
     public String getEmail() { return email; }
     public String getPasswordHash() { return passwordHash; }
+    public Employee getEmployee() { return employee; }
     public Set<Role> getRoles() { return Set.copyOf(roles); }
     public boolean isEnabled() { return enabled; }
 }

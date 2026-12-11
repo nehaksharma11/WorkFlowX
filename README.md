@@ -62,3 +62,16 @@ Example registration request:
 | GET | `/api/employees/{id}` | Get employee |
 | PUT | `/api/employees/{id}` | Update employee |
 | DELETE | `/api/employees/{id}` | Delete employee |
+| POST | `/api/tasks` | Create and assign a task (admin/manager) |
+| GET | `/api/tasks` | List visible tasks with filters and pagination |
+| GET | `/api/tasks/{id}` | Get a visible task |
+| PATCH | `/api/tasks/{id}/status` | Change status of a visible task |
+| POST | `/api/tasks/{id}/comments` | Add a comment |
+| GET | `/api/tasks/{id}/comments` | List comments |
+| GET | `/api/tasks/{id}/history` | List status history |
+
+Task lists support `status`, `priority`, `assigneeId`, `dueBefore` (ISO date), `q`
+(title substring), and Spring pagination parameters such as `page` and `size`.
+Administrators can view all tasks; other users can only see tasks they created or that
+are assigned to their own employee profile. Status changes follow explicit transitions;
+completed tasks cannot be reopened.
