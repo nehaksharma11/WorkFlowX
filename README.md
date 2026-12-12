@@ -4,8 +4,11 @@ Enterprise workflow and approval management platform built with Java 17 and Spri
 
 ## Current milestone
 
-Employee and department CRUD APIs are implemented with validation, transactional services,
-global error handling and PostgreSQL/Flyway persistence.
+The backend platform is implemented with employee and department management, JWT
+authentication, task and leave workflows, notifications, audit logs, dashboards, and
+OpenAPI documentation. Docker Compose deployment and GitHub Actions verification are
+configured. See the [architecture and ER diagrams](docs/architecture-and-er.md) and
+[project demonstration runbook](docs/demo.md).
 
 ## Run
 
@@ -76,6 +79,15 @@ Interactive API documentation is available at `http://localhost:8080/swagger-ui.
 the OpenAPI JSON is at `/v3/api-docs`. Public registration/login and department reads
 are documented without authentication; protected operations expose the JWT bearer
 authorization control in Swagger UI.
+
+| Area | Key endpoints |
+|---|---|
+| Authentication | `POST /api/auth/register`, `POST /api/auth/login` |
+| Employees and departments | `/api/employees`, `/api/departments` |
+| Tasks | `/api/tasks`, `/api/tasks/{id}/status`, `/api/tasks/{id}/comments`, `/api/tasks/{id}/history` |
+| Leave | `/api/leave-balances`, `/api/leave-requests`, `/api/leave-requests/{id}/history` |
+| Notifications and audit | `/api/notifications`, `/api/audit-logs` |
+| Dashboards | `/api/dashboard/summary`, `/api/dashboard/departments` |
 
 | Method | Endpoint | Purpose |
 |---|---|---|
@@ -152,3 +164,10 @@ and assigned approvals; employees receive their own employee, task, and leave co
 `GET /api/dashboard/departments` returns department-level employee, task, and pending-leave
 aggregates to administrators. Managers receive only their own department; employees are
 not authorized for department reports.
+
+## Architecture and demonstration
+
+The [architecture and ER diagrams](docs/architecture-and-er.md) describe the application
+layers and persisted relationships. Follow the [demonstration runbook](docs/demo.md) to
+start the stack, verify Swagger/OpenAPI, and walk through authentication, task tracking,
+notifications, and reporting.
