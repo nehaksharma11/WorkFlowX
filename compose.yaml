@@ -18,6 +18,7 @@ services:
     restart: unless-stopped
 
   app:
+    image: workflowx:local
     build:
       context: .
       dockerfile: Dockerfile

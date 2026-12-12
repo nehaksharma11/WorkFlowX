@@ -49,6 +49,26 @@ must not contain production secrets in shared environments.
 GitHub Actions runs `./mvnw verify` for pushes to `main` and pull requests targeting
 `main`. The Docker image runs as a non-root user and has an Actuator health check.
 
+### Builds behind a TLS-inspecting proxy
+
+The Docker build accepts an optional trusted root CA as a BuildKit secret. It adds that
+certificate to the builder's operating-system CA bundle and Java truststore before Maven
+downloads dependencies. The certificate is not copied into the runtime image or committed
+to the repository. Obtain the CA from your organization or system administrator; do not
+disable certificate verification.
+
+```bash
+docker build \
+  --secret id=build_ca_cert,src=/path/to/approved-root-ca.crt \
+  -t workflowx:local .
+DB_PASSWORD='use-a-unique-local-password' \
+JWT_SECRET='use-a-random-secret-at-least-32-bytes-long' \
+docker-compose up --no-build -d
+```
+
+The Compose file uses the `workflowx:local` image tag for this prebuilt-image path. Without
+a custom CA, the usual `docker compose up --build -d` flow remains available.
+
 ## Authentication
 
 `POST /api/auth/register` creates an active employee account with the `EMPLOYEE` role;

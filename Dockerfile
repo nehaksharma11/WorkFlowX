@@ -2,7 +2,18 @@ FROM maven:3.9.9-eclipse-temurin-17 AS build
 
 WORKDIR /workspace
 COPY . .
-RUN ./mvnw -B -DskipTests package
+RUN --mount=type=secret,id=build_ca_cert,target=/tmp/build-ca.crt,required=false \
+    set -eu; \
+    if [ -s /tmp/build-ca.crt ]; then \
+      install -m 0644 /tmp/build-ca.crt /usr/local/share/ca-certificates/workflowx-build-ca.crt; \
+      update-ca-certificates; \
+      keytool -importcert -noprompt -trustcacerts \
+        -alias workflowx-build-ca \
+        -file /tmp/build-ca.crt \
+        -keystore "$JAVA_HOME/lib/security/cacerts" \
+        -storepass changeit; \
+    fi; \
+    ./mvnw -B -DskipTests package
 
 FROM eclipse-temurin:17-jre-jammy
 
