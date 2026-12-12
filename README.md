@@ -24,6 +24,28 @@ The health endpoint is available at `http://localhost:8080/actuator/health`.
 Keep all environment values out of source control. The bootstrap administrator is created
 only when both `BOOTSTRAP_ADMIN_EMAIL` and `BOOTSTRAP_ADMIN_PASSWORD` are configured.
 
+## Docker Compose
+
+Install Docker Engine and Compose, then create local environment settings and start the
+PostgreSQL database and API:
+
+```bash
+cp .env.example .env
+# Replace DB_PASSWORD and JWT_SECRET with unique local values.
+docker compose up --build -d
+docker compose ps
+curl http://localhost:8080/actuator/health
+```
+
+The API is bound to localhost on port 8080 and PostgreSQL on port 5432 by default.
+Change `APP_PORT` or `DB_PORT` in `.env` if those ports are already in use. PostgreSQL
+data is retained in the `postgres_data` named volume. Stop the services with
+`docker compose down`; this keeps the database volume. `.env` is ignored by Git and
+must not contain production secrets in shared environments.
+
+GitHub Actions runs `./mvnw verify` for pushes to `main` and pull requests targeting
+`main`. The Docker image runs as a non-root user and has an Actuator health check.
+
 ## Authentication
 
 `POST /api/auth/register` creates an active employee account with the `EMPLOYEE` role;
