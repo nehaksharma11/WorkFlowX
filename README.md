@@ -115,3 +115,13 @@ Notifications are private to the recipient; use `GET /api/notifications`,
 Audit history is admin-only and paginated at `GET /api/audit-logs`; filter with
 `action`, `entityType`, `entityId`, or `actorId`. Audit entries record workflow identifiers
 and state changes, not task descriptions, leave reasons, or comment bodies.
+
+## Dashboards and reports
+
+`GET /api/dashboard/summary` returns employee, task, overdue-task, leave-status, and
+pending-approval counts scoped to the signed-in user. Administrators receive organization
+totals; managers receive department employee totals plus their visible task/leave counts
+and assigned approvals; employees receive their own employee, task, and leave counts.
+`GET /api/dashboard/departments` returns department-level employee, task, and pending-leave
+aggregates to administrators. Managers receive only their own department; employees are
+not authorized for department reports.

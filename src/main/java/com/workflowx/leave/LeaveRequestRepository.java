@@ -12,6 +12,12 @@ import java.time.LocalDate;
 import java.util.Optional;
 
 public interface LeaveRequestRepository extends JpaRepository<LeaveRequest, Long> {
+    long countByStatus(LeaveStatus status);
+
+    long countByEmployeeIdAndStatus(Long employeeId, LeaveStatus status);
+
+    long countByApproverIdAndStatus(Long approverId, LeaveStatus status);
+
     Page<LeaveRequest> findAllByEmployeeIdOrderByCreatedAtDesc(Long employeeId, Pageable pageable);
 
     Page<LeaveRequest> findAllByStatusOrderByCreatedAtAsc(LeaveStatus status, Pageable pageable);

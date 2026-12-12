@@ -14,6 +14,9 @@ public interface EmployeeRepository extends JpaRepository<Employee, Long> {
     Optional<Employee> findByEmployeeNumberIgnoreCase(String employeeNumber);
     Optional<Employee> findByEmailIgnoreCase(String email);
     boolean existsByManagerId(Long managerId);
+    long countByStatus(EmployeeStatus status);
+    long countByDepartmentId(Long departmentId);
+    long countByDepartmentIdAndStatus(Long departmentId, EmployeeStatus status);
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select employee from Employee employee where employee.id = :id")
