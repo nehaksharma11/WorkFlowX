@@ -3,11 +3,13 @@ package com.workflowx.leave;
 import com.workflowx.auth.RoleName;
 import com.workflowx.auth.UserAccount;
 import com.workflowx.auth.UserAccountRepository;
+import com.workflowx.audit.AuditLogService;
 import com.workflowx.common.exception.BusinessRuleException;
 import com.workflowx.common.exception.ResourceNotFoundException;
 import com.workflowx.employee.Employee;
 import com.workflowx.employee.EmployeeRepository;
 import com.workflowx.employee.EmployeeStatus;
+import com.workflowx.notification.NotificationService;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.security.access.AccessDeniedException;
@@ -31,17 +33,23 @@ public class LeaveRequestService {
     private final ApprovalHistoryRepository approvalHistory;
     private final EmployeeRepository employees;
     private final UserAccountRepository users;
+    private final NotificationService notifications;
+    private final AuditLogService auditLogs;
 
     public LeaveRequestService(LeaveRequestRepository requests,
                                LeaveBalanceRepository balances,
                                ApprovalHistoryRepository approvalHistory,
                                EmployeeRepository employees,
-                               UserAccountRepository users) {
+                               UserAccountRepository users,
+                               NotificationService notifications,
+                               AuditLogService auditLogs) {
         this.requests = requests;
         this.balances = balances;
         this.approvalHistory = approvalHistory;
         this.employees = employees;
         this.users = users;
+        this.notifications = notifications;
+        this.auditLogs = auditLogs;
     }
 
     @Transactional
@@ -91,6 +99,16 @@ public class LeaveRequestService {
         LeaveRequest leaveRequest = requests.save(new LeaveRequest(
                 lockedEmployee, approver, request.leaveType(), request.startDate(),
                 request.endDate(), request.reason().trim()));
+        UserAccount approverAccount = users.findByEmployee_Id(approver.getId())
+                .orElseThrow(() -> new BusinessRuleException(
+                        "Reporting manager has no registered user account"));
+        notifications.notifyUser(approverAccount, "Leave request pending",
+                lockedEmployee.getFirstName() + " " + lockedEmployee.getLastName()
+                        + " submitted a " + request.leaveType() + " leave request",
+                "LEAVE_REQUEST", leaveRequest.getId());
+        auditLogs.record(submitter, "LEAVE_REQUEST_SUBMITTED", "LEAVE_REQUEST",
+                leaveRequest.getId(), "type=" + request.leaveType()
+                        + ";startDate=" + request.startDate() + ";endDate=" + request.endDate());
         return LeaveRequestResponse.from(leaveRequest);
     }
 
@@ -164,6 +182,16 @@ public class LeaveRequestService {
         request.setStatus(decision);
         approvalHistory.save(new ApprovalHistory(request, actor, decision,
                 comment == null ? null : comment.trim()));
+        notifications.notifyEmployee(request.getEmployee(),
+                decision == LeaveStatus.APPROVED ? "Leave request approved" : "Leave request rejected",
+                "Your " + request.getLeaveType() + " leave request was "
+                        + decision.name().toLowerCase(),
+                "LEAVE_REQUEST", request.getId());
+        auditLogs.record(actor,
+                decision == LeaveStatus.APPROVED ? "LEAVE_REQUEST_APPROVED" : "LEAVE_REQUEST_REJECTED",
+                "LEAVE_REQUEST", request.getId(),
+                "type=" + request.getLeaveType() + ";from=" + request.getStartDate()
+                        + ";to=" + request.getEndDate());
         return LeaveRequestResponse.from(request);
     }
 

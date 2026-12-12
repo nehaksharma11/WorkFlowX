@@ -102,6 +102,14 @@ class LeaveWorkflowIntegrationTest {
         assertThat(request.path("status").asText()).isEqualTo("PENDING");
         assertThat(request.path("requestedDays").asInt()).isEqualTo(3);
 
+        MvcResult managerNotifications = mockMvc.perform(get("/api/notifications")
+                        .header("Authorization", bearer(managerToken)))
+                .andExpect(status().isOk())
+                .andReturn();
+        assertThat(objectMapper.readTree(managerNotifications.getResponse().getContentAsString())
+                .path("content").get(0).path("title").asText())
+                .isEqualTo("Leave request pending");
+
         MvcResult pending = mockMvc.perform(get("/api/leave-requests/pending")
                         .header("Authorization", bearer(managerToken)))
                 .andExpect(status().isOk())
@@ -145,6 +153,22 @@ class LeaveWorkflowIntegrationTest {
                 .andReturn();
         assertThat(objectMapper.readTree(balances.getResponse().getContentAsString())
                 .get(0).path("availableDays").asInt()).isEqualTo(7);
+
+        MvcResult employeeNotifications = mockMvc.perform(get("/api/notifications")
+                        .header("Authorization", bearer(employeeToken)))
+                .andExpect(status().isOk())
+                .andReturn();
+        assertThat(objectMapper.readTree(employeeNotifications.getResponse().getContentAsString())
+                .path("content").get(0).path("title").asText())
+                .isEqualTo("Leave request approved");
+
+        MvcResult leaveAuditLogs = mockMvc.perform(get("/api/audit-logs?entityType=LEAVE_REQUEST&entityId="
+                        + requestId)
+                        .header("Authorization", bearer(adminToken)))
+                .andExpect(status().isOk())
+                .andReturn();
+        assertThat(objectMapper.readTree(leaveAuditLogs.getResponse().getContentAsString())
+                .path("content").size()).isEqualTo(2);
 
         mockMvc.perform(post("/api/leave-requests")
                         .header("Authorization", bearer(employeeToken))

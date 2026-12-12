@@ -3,11 +3,13 @@ package com.workflowx.task;
 import com.workflowx.auth.RoleName;
 import com.workflowx.auth.UserAccount;
 import com.workflowx.auth.UserAccountRepository;
+import com.workflowx.audit.AuditLogService;
 import com.workflowx.common.exception.BusinessRuleException;
 import com.workflowx.common.exception.ResourceNotFoundException;
 import com.workflowx.employee.Employee;
 import com.workflowx.employee.EmployeeRepository;
 import com.workflowx.employee.EmployeeStatus;
+import com.workflowx.notification.NotificationService;
 import jakarta.persistence.criteria.Predicate;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -27,17 +29,23 @@ public class TaskService {
     private final TaskHistoryRepository history;
     private final UserAccountRepository users;
     private final EmployeeRepository employees;
+    private final NotificationService notifications;
+    private final AuditLogService auditLogs;
 
     public TaskService(TaskRepository tasks,
                        TaskCommentRepository comments,
                        TaskHistoryRepository history,
                        UserAccountRepository users,
-                       EmployeeRepository employees) {
+                       EmployeeRepository employees,
+                       NotificationService notifications,
+                       AuditLogService auditLogs) {
         this.tasks = tasks;
         this.comments = comments;
         this.history = history;
         this.users = users;
         this.employees = employees;
+        this.notifications = notifications;
+        this.auditLogs = auditLogs;
     }
 
     @Transactional
@@ -64,6 +72,11 @@ public class TaskService {
                 assignee
         ));
         history.save(new TaskHistory(task, creator, null, TaskStatus.TODO));
+        notifications.notifyEmployee(assignee, "Task assigned",
+                "A new task has been assigned to you: " + task.getTitle(),
+                "TASK", task.getId());
+        auditLogs.record(creator, "TASK_CREATED", "TASK", task.getId(),
+                "priority=" + task.getPriority() + ";assigneeId=" + assignee.getId());
         return TaskResponse.from(task);
     }
 
@@ -129,6 +142,10 @@ public class TaskService {
         }
         task.setStatus(requestedStatus);
         history.save(new TaskHistory(task, actor, currentStatus, requestedStatus));
+        notifyOtherTaskParticipant(task, actor, "Task status updated",
+                "Task \"" + task.getTitle() + "\" is now " + requestedStatus);
+        auditLogs.record(actor, "TASK_STATUS_CHANGED", "TASK", task.getId(),
+                "from=" + currentStatus + ";to=" + requestedStatus);
         return TaskResponse.from(task);
     }
 
@@ -139,6 +156,10 @@ public class TaskService {
         assertCanAccess(author, task);
         TaskComment comment = comments.save(
                 new TaskComment(task, author, request.content().trim()));
+        notifyOtherTaskParticipant(task, author, "New task comment",
+                "A comment was added to task \"" + task.getTitle() + "\"");
+        auditLogs.record(author, "TASK_COMMENT_ADDED", "TASK", task.getId(),
+                "commentId=" + comment.getId());
         return TaskCommentResponse.from(comment, taskId);
     }
 
@@ -185,6 +206,21 @@ public class TaskService {
 
     private boolean hasRole(UserAccount user, RoleName roleName) {
         return user.getRoles().stream().anyMatch(role -> role.getName() == roleName);
+    }
+
+    private void notifyOtherTaskParticipant(Task task, UserAccount actor,
+                                            String title, String message) {
+        if (!task.getCreator().getId().equals(actor.getId())) {
+            notifications.notifyUser(task.getCreator(), title, message, "TASK", task.getId());
+        }
+        if (task.getAssignee().getId() != null) {
+            users.findByEmployee_Id(task.getAssignee().getId()).ifPresent(assignee -> {
+                if (!assignee.getId().equals(actor.getId())
+                        && !assignee.getId().equals(task.getCreator().getId())) {
+                    notifications.notifyUser(assignee, title, message, "TASK", task.getId());
+                }
+            });
+        }
     }
 
     private boolean isAllowedTransition(TaskStatus current, TaskStatus requested) {

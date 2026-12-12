@@ -66,6 +66,22 @@ class TaskWorkflowIntegrationTest {
         Long taskId = objectMapper.readTree(created.getResponse().getContentAsString())
                 .path("id").asLong();
 
+        MvcResult notifications = mockMvc.perform(get("/api/notifications")
+                        .header("Authorization", bearer(employeeToken)))
+                .andExpect(status().isOk())
+                .andReturn();
+        JsonNode taskNotification = objectMapper
+                .readTree(notifications.getResponse().getContentAsString())
+                .path("content").get(0);
+        assertThat(taskNotification.path("title").asText()).isEqualTo("Task assigned");
+        Long notificationId = taskNotification.path("id").asLong();
+        mockMvc.perform(patch("/api/notifications/" + notificationId + "/read")
+                        .header("Authorization", bearer(outsiderToken)))
+                .andExpect(status().isForbidden());
+        mockMvc.perform(patch("/api/notifications/" + notificationId + "/read")
+                        .header("Authorization", bearer(employeeToken)))
+                .andExpect(status().isOk());
+
         mockMvc.perform(get("/api/tasks/" + taskId)
                         .header("Authorization", bearer(outsiderToken)))
                 .andExpect(status().isForbidden());
@@ -129,6 +145,17 @@ class TaskWorkflowIntegrationTest {
                                 {"status":"TODO"}
                                 """))
                 .andExpect(status().isConflict());
+
+        MvcResult auditLogs = mockMvc.perform(get("/api/audit-logs?entityType=TASK&entityId="
+                        + taskId)
+                        .header("Authorization", bearer(adminToken)))
+                .andExpect(status().isOk())
+                .andReturn();
+        assertThat(objectMapper.readTree(auditLogs.getResponse().getContentAsString())
+                .path("content").size()).isEqualTo(4);
+        mockMvc.perform(get("/api/audit-logs")
+                        .header("Authorization", bearer(employeeToken)))
+                .andExpect(status().isForbidden());
     }
 
     private String registerEmployee(String employeeNumber, String email, Long departmentId)

@@ -31,8 +31,8 @@ registration never accepts a caller-selected role. `POST /api/auth/login` authen
 email/password credentials and returns a 15-minute HS256 bearer token.
 
 Send the token as `Authorization: Bearer <accessToken>`. Employee listing and mutations,
-and department mutations, require `ADMIN`. Manager access to employee records remains
-restricted until manager/employee reporting relationships are implemented.
+and department mutations, require `ADMIN`. Manager reporting relationships can be set
+for leave approvals, but employee listing remains admin-only.
 Department reads and the health endpoints are public.
 
 Example registration request:
@@ -105,3 +105,13 @@ the assigned manager or an administrator can decide, and self-approval is forbid
 Key endpoints are `GET /api/leave-requests/my`, `GET /api/leave-requests/pending`,
 `POST /api/leave-requests/{id}/approve`, `POST /api/leave-requests/{id}/reject`, and
 `GET /api/leave-requests/{id}/history`. Request lists are paginated.
+
+## Notifications and audit logs
+
+Task assignments and changes, and leave submissions and decisions, create in-app
+notifications and audit records in the same database transaction as the business change.
+Notifications are private to the recipient; use `GET /api/notifications`,
+`PATCH /api/notifications/{id}/read`, and `PATCH /api/notifications/read-all`.
+Audit history is admin-only and paginated at `GET /api/audit-logs`; filter with
+`action`, `entityType`, `entityId`, or `actorId`. Audit entries record workflow identifiers
+and state changes, not task descriptions, leave reasons, or comment bodies.
