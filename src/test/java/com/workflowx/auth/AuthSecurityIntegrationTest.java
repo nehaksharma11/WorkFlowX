@@ -107,4 +107,19 @@ class AuthSecurityIntegrationTest {
                                 """))
                 .andExpect(status().isCreated());
     }
+
+    @Test
+    void openApiDocumentsBearerSecurityAndPublicAuthEndpoints() throws Exception {
+        MvcResult result = mockMvc.perform(get("/v3/api-docs"))
+                .andExpect(status().isOk())
+                .andReturn();
+
+        JsonNode openApi = objectMapper.readTree(result.getResponse().getContentAsString());
+        assertThat(openApi.path("components").path("securitySchemes")
+                .path("bearerAuth").path("scheme").asText()).isEqualTo("bearer");
+        assertThat(openApi.path("paths").path("/api/tasks").path("get")
+                .path("security").get(0).path("bearerAuth").isArray()).isTrue();
+        assertThat(openApi.path("paths").path("/api/auth/login").path("post")
+                .path("security").isMissingNode()).isTrue();
+    }
 }

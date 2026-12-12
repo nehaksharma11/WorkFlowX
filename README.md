@@ -50,6 +50,11 @@ Example registration request:
 
 ## REST endpoints
 
+Interactive API documentation is available at `http://localhost:8080/swagger-ui.html`;
+the OpenAPI JSON is at `/v3/api-docs`. Public registration/login and department reads
+are documented without authentication; protected operations expose the JWT bearer
+authorization control in Swagger UI.
+
 | Method | Endpoint | Purpose |
 |---|---|---|
 | GET | `/api/departments` | List departments |
