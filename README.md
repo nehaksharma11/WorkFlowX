@@ -1,6 +1,8 @@
 # WorkFlowX
 
 Enterprise workflow and approval management platform built with Java 17 and Spring Boot.
+This repository prepares the WorkFlowX 1.0.0 release; see
+[`docs/releases/v1.0.0.md`](docs/releases/v1.0.0.md) for notes.
 
 ## Current milestone
 
@@ -15,11 +17,13 @@ configured. See the [architecture and ER diagrams](docs/architecture-and-er.md) 
 ```bash
 export DB_URL=jdbc:postgresql://localhost:5432/workflowx
 export DB_USERNAME=workflowx
-export DB_PASSWORD=workflowx
-export JWT_SECRET='replace-with-a-random-secret-at-least-32-bytes-long'
+read -rsp 'Database password: ' DB_PASSWORD; echo
+export DB_PASSWORD
+export JWT_SECRET="$(openssl rand -base64 48)"
 # Optional: provision an initial administrator account.
 export BOOTSTRAP_ADMIN_EMAIL=admin@example.com
-export BOOTSTRAP_ADMIN_PASSWORD='use-a-unique-password-at-least-12-characters'
+read -rsp 'Bootstrap administrator password: ' BOOTSTRAP_ADMIN_PASSWORD; echo
+export BOOTSTRAP_ADMIN_PASSWORD
 ./mvnw spring-boot:run
 ```
 

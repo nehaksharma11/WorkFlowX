@@ -97,8 +97,10 @@ class TaskWorkflowIntegrationTest {
                         .header("Authorization", bearer(employeeToken)))
                 .andExpect(status().isOk())
                 .andReturn();
-        assertThat(objectMapper.readTree(assignedTasks.getResponse().getContentAsString())
-                .path("content").size()).isEqualTo(1);
+        JsonNode assignedTaskPage = objectMapper.readTree(
+                assignedTasks.getResponse().getContentAsString());
+        assertThat(assignedTaskPage.path("content").size()).isEqualTo(1);
+        assertThat(assignedTaskPage.path("page").path("totalElements").asLong()).isEqualTo(1);
 
         mockMvc.perform(patch("/api/tasks/" + taskId + "/status")
                         .header("Authorization", bearer(employeeToken))

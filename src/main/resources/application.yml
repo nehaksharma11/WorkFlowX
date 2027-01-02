@@ -2,7 +2,7 @@ spring:
   datasource:
     url: ${DB_URL:jdbc:postgresql://localhost:5432/workflowx}
     username: ${DB_USERNAME:workflowx}
-    password: ${DB_PASSWORD:workflowx}
+    password: ${DB_PASSWORD}
   jpa:
     open-in-view: false
     hibernate:
@@ -15,7 +15,7 @@ spring:
 
 security:
   jwt:
-    secret: ${JWT_SECRET:}
+    secret: ${JWT_SECRET}
 
 app:
   bootstrap-admin:

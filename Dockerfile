@@ -13,7 +13,8 @@ RUN --mount=type=secret,id=build_ca_cert,target=/tmp/build-ca.crt,required=false
         -keystore "$JAVA_HOME/lib/security/cacerts" \
         -storepass changeit; \
     fi; \
-    ./mvnw -B -DskipTests package
+    ./mvnw -B -DskipTests package; \
+    cp target/workflowx-*.jar /workspace/app.jar
 
 FROM eclipse-temurin:17-jre-jammy
 
@@ -24,7 +25,7 @@ RUN apt-get update \
     && useradd --system --uid 10001 --gid workflowx --home-dir /app workflowx
 
 WORKDIR /app
-COPY --from=build --chown=10001:10001 /workspace/target/workflowx-0.0.1-SNAPSHOT.jar /app/app.jar
+COPY --from=build --chown=10001:10001 /workspace/app.jar /app/app.jar
 
 USER 10001:10001
 EXPOSE 8080
